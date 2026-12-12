@@ -73,7 +73,6 @@ b.addEventListener('click',e=>{
  wv.setAttribute('opacity',v.muted?'.35':'1');
  b.setAttribute('aria-label',v.muted?'Ton einschalten':'Ton ausschalten');
 });
-document.getElementById('card').addEventListener('click',()=>{v.paused?play():v.pause()});
 
 // leise funkelnde Lichtpunkte
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
