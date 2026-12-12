@@ -41,7 +41,7 @@ button svg{width:18px;height:18px}
 </head>
 <body>
 <div class="stage"><div class="card" id="card">
- <video id="v" autoplay muted loop playsinline preload="auto"></video>
+ <video id="v" src="video.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
  <div class="shade"></div>
  <canvas id="fx"></canvas>
  <div class="txt"><h1><span>Guten Rutsch</span><span>ins neue Jahr</span><em>2027!</em></h1>
@@ -55,9 +55,14 @@ const show=()=>v.classList.add('on');
 v.addEventListener('loadeddata',show);v.addEventListener('playing',show);
 const play=()=>v.play().catch(()=>{});
 // Als Blob laden (zuverlässig auf iPhone), sonst direkt
-fetch('video.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()})
- .then(bl=>{v.src=URL.createObjectURL(new Blob([bl],{type:'video/mp4'}));play()})
- .catch(()=>{v.src='video.mp4';play()});
+// sofort stumm starten (Browser erlauben Autoplay nur ohne Ton)
+v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');
+play();
+['loadedmetadata','canplay'].forEach(e=>v.addEventListener(e,()=>{if(v.paused)play()}));
+// Falls das Handy Autoplay blockiert (z. B. Stromsparmodus): beim ersten Berühren starten
+const kick=()=>{if(v.paused)play()};
+['touchstart','pointerdown','scroll','keydown'].forEach(e=>addEventListener(e,kick,{once:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
 setTimeout(show,2500);
 b.addEventListener('click',e=>{
  e.stopPropagation();
