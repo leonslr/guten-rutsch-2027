@@ -14,7 +14,9 @@
 html,body{height:100%;margin:0;background:#0b0b0d;color:#fff;font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .stage{position:fixed;inset:0;display:grid;place-items:center}
 .card{position:relative;height:100%;width:100%;max-width:calc(100dvh * 9 / 16);overflow:hidden;background:#111}
-#loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#loop,#lv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card{background:#111 url(poster.jpg) center/cover no-repeat}
+video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.55) 0%,rgba(0,0,0,.15) 32%,rgba(0,0,0,0) 55%,rgba(0,0,0,.25) 100%)}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .txt{position:absolute;left:0;right:0;top:0;text-align:center;pointer-events:none;
@@ -36,7 +38,7 @@ h1 em{display:block;font-style:italic;font-size:1.5em;margin-top:.08em;opacity:0
 </head>
 <body>
 <div class="stage"><div class="card" id="card">
- <img id="loop" src="loop.webp" alt="">
+ <div id="media"></div>
  <div class="shade"></div>
  <canvas id="fx"></canvas>
  <div class="txt"><h1><span>Guten Rutsch</span><span>ins neue Jahr</span><em>2027!</em></h1>
@@ -44,6 +46,20 @@ h1 em{display:block;font-style:italic;font-size:1.5em;margin-top:.08em;opacity:0
 </div></div>
 <script>
 {
+// iPhone (Safari & alle iOS-Browser): MP4 als <img> -> startet immer, auch im Stromsparmodus, flüssig per Hardware.
+// Andere Browser: stummes <video> mit Autoplay.
+const m=document.getElementById('media');
+const vid=()=>{
+ m.innerHTML='<video id="lv" src="loop.mp4" poster="poster.jpg" autoplay muted loop playsinline preload="auto"></video>';
+ const v=m.firstChild;v.muted=true;
+ const go=()=>{if(v.paused)v.play().catch(()=>{})};
+ go();v.addEventListener('canplay',go);
+ ['touchstart','pointerdown','scroll'].forEach(e=>addEventListener(e,go,{once:true,passive:true}));
+};
+const im=new Image();im.id='loop';im.alt='';
+im.onload=()=>{m.innerHTML='';m.appendChild(im)};
+im.onerror=vid;
+im.src='loop.mp4';
 // leise funkelnde Lichtpunkte
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const cv=document.getElementById('fx'),cx=cv.getContext('2d');
