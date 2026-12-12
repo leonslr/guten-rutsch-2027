@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Guten Rutsch 2027</title>
-<meta name="claude:search" content="Ein schlichter Neujahrsgruß: ein Hochkant-Video füllt den Bildschirm, darauf steht dezent „Guten Rutsch ins neue Jahr 2027!“, darunter drei handschriftliche Unterschriften, die sich nacheinander wie geschrieben aufbauen. Der Text blendet sanft ein, ein paar leise funkelnde Lichtpunkte schweben darüber. Gemacht als Ziel für einen QR-Code auf einer Weihnachtskarte.">
+<meta name="claude:search" content="Ein schlichter Neujahrsgruß: ein Hochkant-Video füllt den Bildschirm und läuft stumm in Endlosschleife, darauf steht dezent „Guten Rutsch ins neue Jahr 2027!“, darunter drei handschriftliche Unterschriften, die sich nacheinander wie geschrieben aufbauen. Der Text blendet sanft ein, ein paar leise funkelnde Lichtpunkte schweben darüber. Gemacht als Ziel für einen QR-Code auf einer Weihnachtskarte.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,8 +14,7 @@
 html,body{height:100%;margin:0;background:#0b0b0d;color:#fff;font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 .stage{position:fixed;inset:0;display:grid;place-items:center}
 .card{position:relative;height:100%;width:100%;max-width:calc(100dvh * 9 / 16);overflow:hidden;background:#111}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
-video.on{opacity:1}
+#loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(0,0,0,.55) 0%,rgba(0,0,0,.15) 32%,rgba(0,0,0,0) 55%,rgba(0,0,0,.25) 100%)}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .txt{position:absolute;left:0;right:0;top:0;text-align:center;pointer-events:none;
@@ -32,48 +31,19 @@ h1 em{display:block;font-style:italic;font-size:1.5em;margin-top:.08em;opacity:0
 .s3{align-self:center;margin-top:-.05em;transform:translateX(-12%) rotate(-3deg);animation-delay:4.2s!important}
 @keyframes write{to{clip-path:inset(0 -5% 0 0)}}
 @keyframes in{to{opacity:1;transform:none;filter:none}}
-button{position:absolute;right:16px;bottom:max(18px,calc(env(safe-area-inset-bottom) + 12px));min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.35);border-radius:999px;
- background:rgba(0,0,0,.35);color:#fff;font:500 15px Inter,system-ui,sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;animation:in 1s ease-out 2.4s forwards}
-button:focus-visible{outline:2px solid #fff;outline-offset:3px}
-button svg{width:18px;height:18px}
-@media (prefers-reduced-motion:reduce){.sig span{animation:none;clip-path:none}h1 span,h1 em,button{animation:none;opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.sig span{animation:none;clip-path:none}h1 span,h1 em{animation:none;opacity:1;transform:none;filter:none}}
 </style>
 </head>
 <body>
 <div class="stage"><div class="card" id="card">
- <video id="v" src="video.mp4" autoplay muted loop playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
+ <img id="loop" src="loop.webp" alt="">
  <div class="shade"></div>
  <canvas id="fx"></canvas>
  <div class="txt"><h1><span>Guten Rutsch</span><span>ins neue Jahr</span><em>2027!</em></h1>
   <div class="sig"><span class="s1">Christiane &amp; Armin</span><span class="s2">Isabel &amp; Nico</span><span class="s3">Leon, Luca &amp; Gero</span></div></div>
- <button id="snd" type="button" aria-label="Ton einschalten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path id="w" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" opacity=".35"/></svg><span id="sl">Ton an</span></button>
 </div></div>
 <script>
 {
-const v=document.getElementById('v'),b=document.getElementById('snd'),sl=document.getElementById('sl'),wv=document.getElementById('w');
-const show=()=>v.classList.add('on');
-v.addEventListener('loadeddata',show);v.addEventListener('playing',show);
-const play=()=>v.play().catch(()=>{});
-// Als Blob laden (zuverlässig auf iPhone), sonst direkt
-// sofort stumm starten (Browser erlauben Autoplay nur ohne Ton)
-v.muted=true;v.defaultMuted=true;v.setAttribute('muted','');
-play();
-['loadedmetadata','canplay'].forEach(e=>v.addEventListener(e,()=>{if(v.paused)play()}));
-// Falls das Handy Autoplay blockiert (z. B. Stromsparmodus): beim ersten Berühren starten
-const kick=()=>{if(v.paused)play()};
-['touchstart','pointerdown','scroll','keydown'].forEach(e=>addEventListener(e,kick,{once:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
-setTimeout(show,2500);
-b.addEventListener('click',e=>{
- e.stopPropagation();
- v.muted=!v.muted;
- if(!v.muted){v.currentTime=0}
- play();
- sl.textContent=v.muted?'Ton an':'Ton aus';
- wv.setAttribute('opacity',v.muted?'.35':'1');
- b.setAttribute('aria-label',v.muted?'Ton einschalten':'Ton ausschalten');
-});
-
 // leise funkelnde Lichtpunkte
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
  const cv=document.getElementById('fx'),cx=cv.getContext('2d');
